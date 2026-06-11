@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Management System</title>
+    <style>
+        body { font-family: sans-serif; margin: 30px; background: #f4f6f9; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        input, button { padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #28a745; color: white; border: none; cursor: pointer; grid-column: span 2; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .delete-btn { background: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Secure Employee Records System</h2>
+    <form id="employeeForm">
+        <input type="text" id="firstName" placeholder="First Name" required>
+        <input type="text" id="lastName" placeholder="Last Name" required>
+        <input type="email" id="email" placeholder="Email Address" required>
+        <input type="text" id="department" placeholder="Department" required>
+        <input type="text" id="role" placeholder="Job Role" required>
+        <button type="submit">Add New Employee Record</button>
+    </form>
+    <h2>Active Cloud Directory</h2>
+    <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Action</th></tr></thead>
+        <tbody id="directoryTable"></tbody>
+    </table>
+</div>
+<script>
+    async function refreshRecords() {
+        const res = await fetch('/api/employees');
+        const json = await res.json();
+        document.getElementById('directoryTable').innerHTML = json.data.map(emp => `
+            <tr>
+                <td>${emp.first_name} ${emp.last_name}</td>
+                <td>${emp.email}</td>
+                <td>${emp.department}</td>
+                <td>${emp.role}</td>
+                <td><button class="delete-btn" onclick="removeEmployee('${emp.id}')">Delete</button></td>
+            </tr>
+        `).join('');
+    }
+    document.getElementById('employeeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await fetch('/api/employees', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                first_name: document.getElementById('firstName').value,
+                last_name: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                department: document.getElementById('department').value,
+                role: document.getElementById('role').value
+            })
+        });
+        document.getElementById('employeeForm').reset();
+        refreshRecords();
+    });
+    async function removeEmployee(id) {
+        await fetch(`/api/employees?id=${id}`, { method: 'DELETE' });
+        refreshRecords();
+    }
+    refreshRecords();
+</script>
+</body>
+</html>
